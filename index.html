@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Amigo Secreto da Família</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <style>
+    :root {
+      --bg: #fbf6ef; --card: #ffffff; --ink: #2b2420; --muted: #7a6e66;
+      --accent: #b3261e; --accent-ink: #ffffff; --green: #1e7a46; --line: #eadfd3;
+      --soft: #f5ece2;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1b1715; --card: #26201d; --ink: #f3ebe4; --muted: #b3a79e;
+        --accent: #e5534b; --accent-ink: #fff; --green: #4cc38a; --line: #3a312c; --soft: #302824; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; }
+    h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px; margin: 16px 0; }
+    .step { display: inline-block; background: var(--accent); color: var(--accent-ink);
+      border-radius: 999px; width: 26px; height: 26px; text-align: center; line-height: 26px;
+      font-weight: 700; margin-right: 8px; font-size: .9rem; }
+    textarea, input { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    textarea { min-height: 160px; resize: vertical; }
+    input.code { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }
+    button, .btn { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 16px;
+      background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; }
+    button.sec, .btn.sec { background: var(--soft); color: var(--ink); border: 1px solid var(--line); }
+    .btn.wa { background: #25d366; color: #0b2e17; }
+    button:disabled { opacity: .5; cursor: default; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .pessoa { border-top: 1px solid var(--line); padding: 14px 0; }
+    .pessoa:first-of-type { border-top: 0; }
+    .pessoa strong { font-size: 1.05rem; }
+    .tag { font-size: .78rem; border-radius: 999px; padding: 2px 8px; margin-left: 6px; white-space: nowrap; }
+    .tag.ok { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+    .tag.no { background: var(--soft); color: var(--muted); }
+    .erro { color: var(--accent); font-size: .9rem; margin-top: 6px; }
+    .hidden { display: none !important; }
+    .revelar { text-align: center; }
+    .presente { font-size: 64px; line-height: 1; margin: 8px 0; }
+    .nome-sorteado { font-size: 2.2rem; font-weight: 800; color: var(--accent); margin: 8px 0 16px;
+      word-break: break-word; }
+    .codebox { font-family: ui-monospace, Consolas, monospace; font-size: .78rem; word-break: break-all;
+      background: var(--soft); border-radius: 10px; padding: 10px; margin: 10px 0; }
+    footer { text-align: center; margin-top: 32px; }
+  </style>
+</head>
+<body>
+<main>
+
+  <!-- ================= ORGANIZADOR ================= -->
+  <section id="tela-organizador" class="hidden">
+    <h1>🎁 Amigo Secreto</h1>
+    <p class="muted">Ninguém, nem quem organiza, fica sabendo quem tirou quem. Tudo roda no seu navegador e nada é salvo em servidor.</p>
+
+    <div class="card">
+      <h2><span class="step">1</span>Participantes</h2>
+      <p class="muted">Um nome por linha.</p>
+      <textarea id="nomes" placeholder="Ana&#10;Bruno&#10;Carla&#10;..."></textarea>
+      <div class="row"><button id="salvar-nomes">Salvar lista</button></div>
+      <div id="erro-nomes" class="erro"></div>
+    </div>
+
+    <div class="card hidden" id="card-palavras">
+      <h2><span class="step">2</span>Palavras secretas <span class="muted">(recomendado)</span></h2>
+      <p class="muted">Mande o link de cadastro para cada pessoa. Ela cria uma palavra secreta e te devolve um <b>código</b> pelo WhatsApp. Cole o código aqui. Assim, mesmo que o link do sorteio caia na mão errada, só quem sabe a palavra consegue ver o resultado.</p>
+      <div id="lista-palavras"></div>
+    </div>
+
+    <div class="card hidden" id="card-sorteio">
+      <h2><span class="step">3</span>Sortear e enviar</h2>
+      <p class="muted" id="resumo-sorteio"></p>
+      <div class="row"><button id="sortear">🎲 Sortear</button></div>
+      <div id="erro-sorteio" class="erro"></div>
+      <div id="lista-links"></div>
+    </div>
+
+    <footer><button class="sec" id="recomecar">Recomeçar do zero</button></footer>
+  </section>
+
+  <!-- ================= CADASTRO DA PALAVRA ================= -->
+  <section id="tela-cadastro" class="hidden">
+    <h1>🎁 Amigo Secreto</h1>
+    <div class="card" id="cad-form">
+      <h2>Olá, <span class="cad-nome"></span>!</h2>
+      <p>Crie uma <b>palavra secreta</b>. Você vai precisar dela para ver quem tirou no sorteio.</p>
+      <p class="muted">Não conte a ninguém. Maiúsculas e acentos não fazem diferença.</p>
+      <input id="cad-p1" type="password" placeholder="Palavra secreta" autocomplete="new-password">
+      <div style="height:8px"></div>
+      <input id="cad-p2" type="password" placeholder="Repita a palavra" autocomplete="new-password">
+      <div class="row"><button id="cad-gerar">Criar meu código</button></div>
+      <div id="cad-erro" class="erro"></div>
+    </div>
+    <div class="card hidden" id="cad-ok">
+      <h2>Pronto, <span class="cad-nome"></span>! ✅</h2>
+      <p>Agora envie o código abaixo para quem está organizando. O código não revela a sua palavra.</p>
+      <div class="codebox" id="cad-codigo"></div>
+      <div class="row">
+        <a class="btn wa" id="cad-wa" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+        <button class="sec" id="cad-copiar">Copiar código</button>
+      </div>
+      <p class="muted" style="margin-top:12px">⚠️ Guarde bem a sua palavra. Sem ela não dá para ver o resultado e ninguém consegue recuperá-la.</p>
+    </div>
+  </section>
+
+  <!-- ================= REVELAR ================= -->
+  <section id="tela-revelar" class="hidden">
+    <h1>🎁 Amigo Secreto</h1>
+    <div class="card revelar" id="rev-form">
+      <h2>Olá, <span class="rev-nome"></span>!</h2>
+      <div class="presente">🎁</div>
+      <div id="rev-palavra-box">
+        <p>Digite a sua palavra secreta para ver quem você tirou.</p>
+        <input id="rev-palavra" type="password" placeholder="Palavra secreta" autocomplete="current-password">
+      </div>
+      <p id="rev-sem-palavra" class="hidden">Confira se ninguém está olhando a sua tela 👀</p>
+      <div class="row" style="justify-content:center"><button id="rev-abrir">Revelar</button></div>
+      <div id="rev-erro" class="erro"></div>
+    </div>
+    <div class="card revelar hidden" id="rev-ok">
+      <p><span class="rev-nome"></span>, você tirou:</p>
+      <div class="presente">🎉</div>
+      <div class="nome-sorteado" id="rev-resultado"></div>
+      <p class="muted">Psiu! É segredo 🤫</p>
+      <button class="sec" id="rev-esconder">Esconder</button>
+    </div>
+  </section>
+
+</main>
+<script src="crypto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
