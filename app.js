@@ -135,7 +135,7 @@
   }
 
   $('sortear').onclick = async () => {
-    if (estado.links && !confirm('Sortear de novo invalida TODOS os links já enviados. Continuar?')) return;
+    if (estado.links && !confirm('Atenção: os links já enviados continuam abrindo o resultado ANTIGO. Se sortear de novo, avise todo mundo para apagar os links antigos e usar só os novos. Continuar?')) return;
     const sem = estado.nomes.filter((n) => !estado.codigos[n]);
     if (sem.length && !estado.links &&
         !confirm(`${sem.length} pessoa(s) estão sem palavra secreta (${sem.join(', ')}). O link dessas pessoas abre sem senha. Sortear assim mesmo?`)) return;

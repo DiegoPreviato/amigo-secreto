@@ -27,8 +27,9 @@ Ninguém fica sabendo quem tirou quem, **nem quem organiza**.
 
 ### Limitações
 - Se alguém esquecer a palavra, não há como recuperar. Será preciso refazer o cadastro dessa pessoa e sortear de novo,
-  o que invalida todos os links enviados.
-- Sortear de novo invalida todos os links já enviados.
+  e mandar os novos links para todo mundo.
+- Sortear de novo **não** invalida os links antigos: cada link carrega o próprio resultado, então um link antigo
+  continua mostrando o sorteio antigo. Se precisar sortear de novo, peça para todos apagarem os links antigos.
 - A lista e os códigos ficam salvos só no navegador do organizador.
 
 ## Publicar no GitHub Pages
