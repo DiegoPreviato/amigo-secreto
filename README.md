@@ -5,6 +5,11 @@ Ninguém fica sabendo quem tirou quem, **nem quem organiza**.
 
 ## Como funciona
 
+No topo da página, escolha o modo:
+- **😊 Simples**: a pessoa clica no link e já vê quem tirou. Não tem cadastro, então funciona bem para idosos.
+  Quem abrir o link vê o resultado, por isso cada link deve ir só para a pessoa certa.
+- **🔒 Com palavra secreta**: tem o passo 2 abaixo. Dá para deixar algumas pessoas sem código, e elas recebem um link simples.
+
 1. **Participantes**: o organizador digita a lista de nomes, um por linha.
 2. **Palavras secretas** (recomendado): cada pessoa recebe um link de cadastro, cria uma palavra secreta
    e devolve um código (`AS1-...`) pelo WhatsApp. O organizador cola os códigos.

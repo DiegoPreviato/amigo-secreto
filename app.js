@@ -24,6 +24,9 @@
   }
   function salvar(e) { try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch { /* sem armazenamento */ } }
   let estado = carregar();
+  if (!estado.modo) estado.modo = Object.keys(estado.codigos || {}).length ? 'palavra' : 'simples';
+  const modoPalavra = () => estado.modo === 'palavra';
+  const codigoUsado = (n) => (modoPalavra() && estado.codigos[n]) || null;
 
   // ---------- roteamento ----------
   function rota() {
@@ -39,9 +42,26 @@
   function telaOrganizador() {
     $('tela-organizador').classList.remove('hidden');
     $('nomes').value = estado.nomes.join('\n');
+    renderModo();
     renderPalavras();
     renderSorteio();
   }
+
+  function renderModo() {
+    document.querySelectorAll('.modo').forEach((b) => b.classList.toggle('ativo', b.dataset.modo === estado.modo));
+    $('num-sorteio').textContent = modoPalavra() ? '3' : '2';
+  }
+
+  document.querySelectorAll('.modo').forEach((b) => (b.onclick = () => {
+    if (b.dataset.modo === estado.modo) return;
+    if (estado.links && !confirm('Já existe um sorteio feito. Trocar o modo descarta esse sorteio e será preciso sortear de novo (os links antigos continuam abrindo o resultado antigo). Continuar?')) return;
+    estado.modo = b.dataset.modo;
+    estado.links = null;
+    salvar(estado);
+    renderModo();
+    renderPalavras();
+    renderSorteio();
+  }));
 
   $('salvar-nomes').onclick = () => {
     const vistos = new Set();
@@ -60,14 +80,14 @@
     if (nomes.join('|') !== estado.nomes.join('|')) estado.links = null;
     const codigos = {};
     for (const n of nomes) if (estado.codigos[n]) codigos[n] = estado.codigos[n];
-    estado = { nomes, codigos, links: estado.links };
+    estado = { modo: estado.modo, nomes, codigos, links: estado.links };
     salvar(estado);
     renderPalavras();
     renderSorteio();
   };
 
   function renderPalavras() {
-    $('card-palavras').classList.toggle('hidden', estado.nomes.length === 0);
+    $('card-palavras').classList.toggle('hidden', estado.nomes.length === 0 || !modoPalavra());
     $('lista-palavras').innerHTML = estado.nomes.map((n, i) => {
       const link = BASE + '#c=' + encodeURIComponent(n);
       const msg = `Oi, ${n}! 🎁 Amigo secreto da família: crie sua palavra secreta neste link e me mande o código que aparecer:\n${link}`;
@@ -105,6 +125,11 @@
   }
 
   function renderResumo() {
+    if (!modoPalavra()) {
+      $('resumo-sorteio').innerHTML = `${estado.nomes.length} participantes, modo simples. Cada pessoa recebe um link que já mostra o resultado. ` +
+        'Por isso, <b>não abra os links dos outros</b> e envie cada um só para a pessoa certa.';
+      return;
+    }
     const com = estado.nomes.filter((n) => estado.codigos[n]).length;
     const sem = estado.nomes.length - com;
     $('resumo-sorteio').innerHTML = `${estado.nomes.length} participantes: <b>${com}</b> com palavra secreta` +
@@ -137,7 +162,7 @@
   $('sortear').onclick = async () => {
     if (estado.links && !confirm('Atenção: os links já enviados continuam abrindo o resultado ANTIGO. Se sortear de novo, avise todo mundo para apagar os links antigos e usar só os novos. Continuar?')) return;
     const sem = estado.nomes.filter((n) => !estado.codigos[n]);
-    if (sem.length && !estado.links &&
+    if (modoPalavra() && sem.length && !estado.links &&
         !confirm(`${sem.length} pessoa(s) estão sem palavra secreta (${sem.join(', ')}). O link dessas pessoas abre sem senha. Sortear assim mesmo?`)) return;
     $('erro-sorteio').textContent = '';
     $('sortear').disabled = true;
@@ -145,7 +170,7 @@
       let resultado = A.sortear(estado.nomes);
       const links = {};
       for (const n of estado.nomes) {
-        const cod = estado.codigos[n] || null;
+        const cod = codigoUsado(n);
         const selado = await A.selar(resultado[n], n, cod);
         links[n] = { url: BASE + '#r=' + selado + '&p=' + encodeURIComponent(n), protegido: !!cod };
       }
@@ -162,7 +187,7 @@
 
   $('recomecar').onclick = () => {
     if (!confirm('Apagar a lista, os códigos e o sorteio deste navegador?')) return;
-    estado = { nomes: [], codigos: {}, links: null };
+    estado = { modo: estado.modo, nomes: [], codigos: {}, links: null };
     salvar(estado);
     telaOrganizador();
   };

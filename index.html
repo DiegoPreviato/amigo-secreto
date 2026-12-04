@@ -55,6 +55,13 @@
     .codebox { font-family: ui-monospace, Consolas, monospace; font-size: .78rem; word-break: break-all;
       background: var(--soft); border-radius: 10px; padding: 10px; margin: 10px 0; }
     footer { text-align: center; margin-top: 32px; }
+    .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .modos { grid-template-columns: 1fr; } }
+    .modo { display: block; text-align: left; background: var(--bg); color: var(--ink);
+      border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-weight: 400; }
+    .modo b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+    .modo span { color: var(--muted); font-size: .9rem; }
+    .modo.ativo { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
   </style>
 </head>
 <body>
@@ -66,6 +73,20 @@
     <p class="muted">Ninguém, nem quem organiza, fica sabendo quem tirou quem. Tudo roda no seu navegador e nada é salvo em servidor.</p>
 
     <div class="card">
+      <h2>Como vai ser o sorteio?</h2>
+      <div class="modos">
+        <button class="modo" data-modo="simples">
+          <b>😊 Simples</b>
+          <span>A pessoa clica no link e já vê quem tirou. Só uma etapa, ideal para quem tem pouca familiaridade com celular.</span>
+        </button>
+        <button class="modo" data-modo="palavra">
+          <b>🔒 Com palavra secreta</b>
+          <span>Cada pessoa cria uma palavra antes. Mais seguro se o link cair na mão errada, mas tem uma etapa a mais.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
       <h2><span class="step">1</span>Participantes</h2>
       <p class="muted">Um nome por linha.</p>
       <textarea id="nomes" placeholder="Ana&#10;Bruno&#10;Carla&#10;..."></textarea>
@@ -74,13 +95,14 @@
     </div>
 
     <div class="card hidden" id="card-palavras">
-      <h2><span class="step">2</span>Palavras secretas <span class="muted">(recomendado)</span></h2>
+      <h2><span class="step">2</span>Palavras secretas</h2>
       <p class="muted">Mande o link de cadastro para cada pessoa. Ela cria uma palavra secreta e te devolve um <b>código</b> pelo WhatsApp. Cole o código aqui. Assim, mesmo que o link do sorteio caia na mão errada, só quem sabe a palavra consegue ver o resultado.</p>
+      <p class="muted">💡 Quem tiver dificuldade (avós, por exemplo) pode ficar sem código. Essa pessoa recebe um link simples, sem senha.</p>
       <div id="lista-palavras"></div>
     </div>
 
     <div class="card hidden" id="card-sorteio">
-      <h2><span class="step">3</span>Sortear e enviar</h2>
+      <h2><span class="step" id="num-sorteio">3</span>Sortear e enviar</h2>
       <p class="muted" id="resumo-sorteio"></p>
       <div class="row"><button id="sortear">🎲 Sortear</button></div>
       <div id="erro-sorteio" class="erro"></div>
